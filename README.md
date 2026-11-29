@@ -285,11 +285,9 @@ Modes in this repo:
 - `gnome`
 - `kde`
 - `hyprland`
-- `hyprland-dms`
 - `hyprland-noctalia`
 - `niri`
 - `niri-bootstrap`
-- `niri-dms`
 - `niri-noctalia`
 - `umbriel-noctalia`
 

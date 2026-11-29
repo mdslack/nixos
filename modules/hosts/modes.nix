@@ -19,11 +19,6 @@ _: {
       "minimal"
       "bundle-wm-hyprland"
     ];
-    hyprland-dms = [
-      "minimal"
-      "bundle-wm-hyprland"
-      "bundle-session-dms"
-    ];
     hyprland-noctalia = [
       "minimal"
       "bundle-wm-hyprland"
@@ -36,11 +31,6 @@ _: {
     niri-bootstrap = [
       "bootstrap"
       "bundle-wm-niri-bootstrap"
-    ];
-    niri-dms = [
-      "minimal"
-      "bundle-wm-niri"
-      "bundle-session-dms"
     ];
     niri-noctalia = [
       "minimal"

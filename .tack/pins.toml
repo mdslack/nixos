@@ -9,7 +9,7 @@
 url = "github:NixOS/nixpkgs/nixos-25.11"
 
 # pkgsUnstable, dev shells, desktop app builds (brave, voxtype, neovim, zoom,
-# proton-vpn), and the nixpkgs that dms, niri and noctalia follow.
+# proton-vpn), and the nixpkgs that niri and noctalia follow.
 [inputs.channels.nixpkgs-unstable]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 
@@ -57,10 +57,6 @@ frozen  = "9955d921ce6491e34fb74ec94f30a7cca76826e4"
 [inputs.desktop.noctalia]
 url     = "github:noctalia-dev/noctalia"
 tag     = "v{version}"
-follows = { nixpkgs = "nixpkgs-unstable" }
-
-[inputs.desktop.dms]
-url     = "github:AvengeMedia/DankMaterialShell/stable"
 follows = { nixpkgs = "nixpkgs-unstable" }
 
 # No follows: keep Umbriel's own nixpkgs lock to match its official binary cache.
