@@ -4,7 +4,7 @@
   flake.modules.nixos.editor-neovim =
     { pkgs, ... }:
     let
-      appPkgs = inputs.nixpkgs-apps.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      appPkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
       prettier = pkgs.callPackage ../../../packages/prettier.nix { };
     in
     {

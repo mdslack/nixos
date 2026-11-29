@@ -3,7 +3,10 @@
   flake.modules.nixos.base =
     { pkgs, ... }:
     {
-      imports = [ config.flake.modules.nixos.development-tools ];
+      imports = [
+        config.flake.modules.nixos.development-tools
+        config.flake.modules.nixos.tack
+      ];
 
       nix.settings.experimental-features = [
         "nix-command"

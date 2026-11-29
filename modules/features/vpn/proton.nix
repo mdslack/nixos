@@ -1,11 +1,8 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.nixos.vpn-proton =
-    { pkgs, ... }:
+    { pkgsUnstable, ... }:
     let
-      appPkgs = import inputs.nixpkgs-app-updates {
-        system = pkgs.stdenv.hostPlatform.system;
-      };
+      appPkgs = pkgsUnstable;
       protonVpn = appPkgs.proton-vpn.overrideAttrs (
         finalAttrs: previousAttrs: {
           version = "4.19.1";

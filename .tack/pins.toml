@@ -1,0 +1,79 @@
+# Flake inputs for this repo, pinned with tack: https://docs.manic.systems/tack
+# Edit by hand or with `tack add` / `tack rm`; `tack update [pin|group]` relocks.
+# Nix reads pins.lock.json, so building never needs the tack binary.
+
+# --- nixpkgs channels ------------------------------------------------------
+
+# System base: every host's nixosSystem and the stable package set.
+[inputs.channels.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-25.11"
+
+# pkgsUnstable, dev shells, desktop app builds (brave, voxtype, neovim, zoom,
+# proton-vpn), and the nixpkgs that dms, niri and noctalia follow.
+[inputs.channels.nixpkgs-unstable]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+# --- flake plumbing and core modules ----------------------------------------
+
+[inputs.core.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+[inputs.core.import-tree]
+url = "github:vic/import-tree"
+
+[inputs.core.home-manager]
+url     = "github:nix-community/home-manager"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.nvf]
+url     = "github:NotAShelf/nvf"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.stylix]
+url     = "github:danth/stylix"
+follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
+
+[inputs.core.nixos-facter-modules]
+url = "github:numtide/nixos-facter-modules"
+
+[inputs.core.rust-overlay]
+url     = "github:oxalica/rust-overlay"
+follows = { nixpkgs = "nixpkgs" }
+
+# The pin manager itself, installed system-wide from base so it's available
+# from first boot. No follows: matches cache.manic.systems.
+[inputs.core.tack]
+url = "github:manic-systems/tack"
+tag = "v{version}"
+
+# --- desktop ------------------------------------------------------------------
+
+[inputs.desktop.niri]
+url     = "github:niri-wm/niri"
+follows = { nixpkgs = "nixpkgs-unstable" }
+# Includes the virtual-keyboard rewrite and subsequent fcitx5/wtype fixes.
+frozen  = "9955d921ce6491e34fb74ec94f30a7cca76826e4"
+
+[inputs.desktop.noctalia]
+url     = "github:noctalia-dev/noctalia"
+tag     = "v{version}"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.desktop.dms]
+url     = "github:AvengeMedia/DankMaterialShell/stable"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# No follows: keep Umbriel's own nixpkgs lock to match its official binary cache.
+[inputs.desktop.umbriel]
+url    = "github:noctalia-dev/umbriel"
+frozen = "7ffde7901bbed0ad67f0b1167c10792924ab9066"
+
+[inputs.desktop.noctalia-greeter]
+url     = "github:noctalia-dev/noctalia-greeter"
+follows = { nixpkgs = "umbriel/nixpkgs" }
+frozen  = "effcb9ffc33f7120cbc6cfc6c6527e9da763a0e9"
+
+# Upstream's `cachix` branch only advances to commits CI has cached. No follows,
+# so the noctalia.cachix.org binaries match.
+[inputs.desktop.luciole]
+url = "github:noctalia-dev/luciole/cachix"

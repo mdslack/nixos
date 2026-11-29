@@ -20,7 +20,10 @@ building blocks while keeping host-specific details isolated.
 
 ## How It Works (in 60 seconds)
 
-1. `flake.nix` loads `./modules` through `flake-parts` + `import-tree`.
+1. `flake.nix` loads `./modules` through `flake-parts` + `import-tree`. Its
+   inputs are pinned with [tack](https://docs.manic.systems/tack) in `.tack/`
+   rather than in the flake's own `inputs` block (see
+   [Day-2 Operations](#day-2-operations)).
 2. Feature modules define reusable concerns (`network`, `editor`, `wm`, etc.).
 3. Bundle modules compose features into meaningful stacks (`minimal`, `kde`,
    etc.).
@@ -116,6 +119,11 @@ sudo swapon /dev/disk/by-label/swap
 
 4. Clone this repo:
 
+Inputs are locked in the committed `.tack/pins.lock.json`, which plain Nix reads
+during evaluation, so the installer needs no extra tooling: the stock ISO's Nix
+with flakes enabled is enough, and tack itself is installed on every mode
+(including bootstrap modes) for use after first boot.
+
 ```bash
 sudo mkdir -p /mnt/home/mslack
 sudo chown "$(id -u)":"$(id -g)" /mnt/home/mslack
@@ -180,7 +188,19 @@ In the normal path, you should not need to merge this file into the flake. Use
 it only if you are debugging a boot/storage mismatch or creating a brand-new
 host definition.
 
-8. Install selected host-mode output:
+8. (Optional) Update pins before installing:
+
+The checkout installs exactly what was last locked. To pull newer inputs first,
+run tack straight from its repo (no install needed), then review the lock diff:
+
+```bash
+cd /mnt/home/mslack/nixos
+nix --extra-experimental-features 'nix-command flakes' \
+  run github:manic-systems/tack -- update
+git diff .tack/pins.lock.json
+```
+
+9. Install selected host-mode output:
 
 ```bash
 sudo nixos-install --flake /mnt/home/mslack/nixos#<host>-<mode>
@@ -203,7 +223,7 @@ bootstrap mode first. Example:
 sudo nixos-install --flake /mnt/home/mslack/nixos#meerkat-niri-bootstrap
 ```
 
-9. Set passwords and reboot:
+10. Set passwords and reboot:
 
 ```bash
 sudo nixos-enter --root /mnt -c 'passwd mslack'
@@ -211,7 +231,7 @@ sudo nixos-enter --root /mnt -c 'passwd root'
 sudo reboot
 ```
 
-10. First boot update flow:
+11. First boot update flow:
 
 ```bash
 cd ~/nixos
@@ -236,7 +256,7 @@ nmcli device wifi list
 sudo nmcli device wifi connect "<ssid>" password "<password>"
 ```
 
-11. Bootstrap flow for private dotfiles:
+12. Bootstrap flow for private dotfiles:
 
 ```bash
 brave
@@ -403,40 +423,39 @@ Switch:
 sudo nixos-rebuild switch --flake .#framework13-minimal
 ```
 
-Update flake lock entries:
+Update inputs (pinned with tack):
+
+Flake inputs live in `.tack/pins.toml` (sources, follows, comments) and are
+locked in `.tack/pins.lock.json`. `flake.nix` imports them with
+`import ./.tack`, so `flake.lock` is effectively empty and `nix flake update`
+does nothing. Package upgrades come from updating the tack lock:
 
 ```bash
-nix flake lock --update-input <input-name>
-git diff flake.lock
-sudo nixos-rebuild build --flake .#framework13-minimal
-```
-
-Update all flake inputs:
-
-```bash
-nix flake update
-git diff flake.lock
-sudo nixos-rebuild build --flake .#framework13-minimal
-```
-
-Upgrade packages in this flake:
-
-Package upgrades come from updating `flake.lock`, not from a separate package
-manager step. The normal flow is:
-
-```bash
-nix flake update
-git diff flake.lock
+tack look                     # what has moved upstream (add -v for commits)
+tack update                   # update every pin
+tack update nixpkgs           # or just one pin (or group)
+git diff .tack/pins.lock.json
 sudo nixos-rebuild switch --flake .#framework13-minimal
 ```
 
-If you only want to upgrade one dependency family, update just that input:
+tack asks the GitHub API for upstream commits and hits the anonymous rate limit
+quickly with this many pins, so pass your GitHub CLI token through:
+`export GH_TOKEN=$(gh auth token)` before `tack look` / `tack update`.
 
-```bash
-nix flake lock --update-input nixpkgs
-git diff flake.lock
-sudo nixos-rebuild switch --flake .#framework13-minimal
-```
+Pins are grouped as `channels` (nixpkgs), `core` and `desktop`, so a group name
+works anywhere a pin name does (`tack look desktop`, `tack update channels`).
+
+`tack undo` / `tack redo` walk back through pin changes, and `tack freeze <pin>`
+holds a pin until it is named explicitly in `tack update <pin>` (that command
+moves it to the newest upstream commit; to land on a specific commit, put
+`?rev=<sha>` in its url for that one update).
+
+Add or change inputs by editing `.tack/pins.toml` (or `tack add <name> <url>`),
+then `tack update <name>`. Inputs pinned to a commit use the full rev in the
+url, and the reasons behind unusual pins (such as skipping `follows` to keep an
+upstream binary cache) are recorded as comments in that file. tack is installed by
+`modules/features/tack.nix` from its own pin; without it on the PATH, use
+`nix run github:manic-systems/tack -- <command>`.
 
 Clean up a stale Home Manager-managed config path:
 
@@ -554,7 +573,7 @@ The former TUI configuration, sidebar icon font, and agent hooks have been remov
 
 ## Voice dictation
 
-Voxtype is installed from the pinned `nixpkgs-apps` input and runs as the
+Voxtype is installed from the pinned `nixpkgs-unstable` input and runs as the
 Home Manager user service `voxtype`. Its configuration is linked out of the
 store to `~/dotfiles/voxtype/config.toml`.
 The package enables Vulkan GPU acceleration; the dictation config enables
@@ -652,6 +671,7 @@ builds.
 ```text
 .
 ├── flake.nix
+├── .tack/              # input pins (pins.toml) and their lock (pins.lock.json)
 ├── modules/
 │   ├── flake/          # composition spine, package wiring, builders
 │   ├── features/       # reusable concerns

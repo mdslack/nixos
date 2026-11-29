@@ -3,7 +3,7 @@ let
   mkVoxtype =
     pkgs:
     let
-      package = inputs.nixpkgs-apps.legacyPackages.${pkgs.stdenv.hostPlatform.system}.voxtype.override {
+      package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.voxtype.override {
         vulkanSupport = true;
       };
     in
