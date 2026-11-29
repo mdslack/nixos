@@ -18,7 +18,7 @@
         pkgs.lua-language-server
         pkgs.marksman
         pkgs.nil
-        pkgs.nixfmt-rfc-style
+        pkgs.nixfmt
         prettier
         pkgs.python3Packages.pylatexenc
         pkgs.ripgrep

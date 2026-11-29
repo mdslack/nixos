@@ -1,7 +1,20 @@
-_: {
+_:
+let
+  # Encrypted with `systemd-creds encrypt` (see README, "Monitoring"). systemd
+  # refuses to start Grafana until it exists, and decrypts it into a private
+  # per-service directory at start.
+  credential = "grafana-secret-key";
+in
+{
   flake.modules.nixos.monitoring-grafana = {
+    systemd.services.grafana.serviceConfig.LoadCredentialEncrypted = [
+      "${credential}:/etc/credstore.encrypted/${credential}"
+    ];
+
     services.grafana = {
       enable = true;
+
+      settings.security.secret_key = "$__file{/run/credentials/grafana.service/${credential}}";
 
       settings.server = {
         http_addr = "127.0.0.1";

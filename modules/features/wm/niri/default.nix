@@ -35,7 +35,7 @@
         pamixer
         playerctl
         slurp
-        swww
+        awww
         swaylock
         swappy
         waybar

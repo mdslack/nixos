@@ -29,7 +29,7 @@ _: {
         pamixer
         playerctl
         slurp
-        swww
+        awww
         swappy
         waybar
         wl-clipboard

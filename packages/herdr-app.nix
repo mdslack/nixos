@@ -8,7 +8,7 @@
   copyDesktopItems,
   herdr-core,
   libxkbcommon,
-  xorg,
+  libxcb,
   wayland,
   libglvnd,
   vulkan-loader,
@@ -33,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   buildInputs = [
     libxkbcommon
-    xorg.libxcb
+    libxcb
     stdenv.cc.cc.lib
   ];
   runtimeDependencies = [

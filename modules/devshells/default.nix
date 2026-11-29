@@ -67,13 +67,13 @@ _: {
         vulkan-loader
         wayland
         libxkbcommon
-        xorg.libX11
-        xorg.libXcursor
-        xorg.libXext
-        xorg.libXfixes
-        xorg.libXft
-        xorg.libXinerama
-        xorg.libXrender
+        libx11
+        libxcursor
+        libxext
+        libxfixes
+        libxft
+        libxinerama
+        libxrender
         zlib
       ];
       nativePythonRuntimeShellHook = ''

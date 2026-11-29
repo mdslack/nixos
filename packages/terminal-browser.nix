@@ -22,7 +22,13 @@
   pango,
   systemd,
   vulkan-loader,
-  xorg,
+  libx11,
+  libxcb,
+  libxcomposite,
+  libxdamage,
+  libxext,
+  libxfixes,
+  libxrandr,
 }:
 stdenv.mkDerivation {
   pname = "terminal-browser";
@@ -54,13 +60,13 @@ stdenv.mkDerivation {
     nss
     pango
     stdenv.cc.cc
-    xorg.libX11
-    xorg.libxcb
-    xorg.libXcomposite
-    xorg.libXdamage
-    xorg.libXext
-    xorg.libXfixes
-    xorg.libXrandr
+    libx11
+    libxcb
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
+    libxrandr
   ];
   runtimeDependencies = [
     (lib.getLib systemd)
