@@ -572,7 +572,9 @@ The former TUI configuration, sidebar icon font, and agent hooks have been remov
 ## Monitoring
 
 Hosts that import `monitoring` (currently `framework13`) run Grafana on
-`127.0.0.1:3000`, backed by Prometheus and VictoriaMetrics.
+`127.0.0.1:3000`, backed by Prometheus and VictoriaMetrics. Grafana is not
+started at boot; run `sudo systemctl start grafana` when you want it. Prometheus
+and VictoriaMetrics still start at boot, so metrics keep being collected.
 
 Grafana's `secret_key` is never stored in this repo or the Nix store. The config
 points at a systemd credential, and systemd refuses to start `grafana.service`
