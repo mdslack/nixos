@@ -4,6 +4,7 @@
     imports = [
       config.flake.modules.nixos.input-fcitx5
       config.flake.modules.nixos.input-pipewire
+      config.flake.modules.nixos.input-wooting
     ];
   };
 
