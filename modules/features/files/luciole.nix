@@ -17,6 +17,12 @@
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           wrapProgram $out/bin/luciole --unset LD_LIBRARY_PATH
+
+          # The D-Bus services (file chooser portal, FileManager1) start upstream's
+          # binary by absolute path; point them at the wrapper instead.
+          for f in $out/share/dbus-1/services/*.service; do
+            sed --in-place "s|${upstream}|$out|g" "$f"
+          done
         '';
         inherit (upstream) meta;
       };
