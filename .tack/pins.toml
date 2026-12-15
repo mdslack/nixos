@@ -48,10 +48,10 @@ tag = "v{version}"
 
 # --- desktop ------------------------------------------------------------------
 
+# Tracks main for the virtual-keyboard rewrite and its fcitx5/wtype fixes.
 [inputs.desktop.niri]
 url     = "github:niri-wm/niri"
 follows = { nixpkgs = "nixpkgs-unstable" }
-frozen = "0e0d706c3bb7efec978ae4d16190a1c85755dbea"
 
 [inputs.desktop.noctalia]
 url     = "github:noctalia-dev/noctalia"
@@ -61,12 +61,10 @@ follows = { nixpkgs = "nixpkgs-unstable" }
 # No follows: keep Umbriel's own nixpkgs lock to match its official binary cache.
 [inputs.desktop.umbriel]
 url    = "github:noctalia-dev/umbriel"
-frozen = "d4a03a2bd685f28602760ab6cf76d3ad5d2dbd1f"
 
 [inputs.desktop.noctalia-greeter]
 url     = "github:noctalia-dev/noctalia-greeter"
 follows = { nixpkgs = "umbriel/nixpkgs" }
-frozen = "0c766c165c15fa990d316081e762044cbb3bdc65"
 
 # Upstream's `cachix` branch only advances to commits CI has cached. No follows,
 # so the noctalia.cachix.org binaries match.
