@@ -18,6 +18,12 @@ in
     }:
     let
       moshi = mkMoshi pkgs;
+      agentTargets = [
+        "claude"
+        "codex"
+        "opencode"
+        "antigravity"
+      ];
     in
     {
       nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "moshi-hook";
@@ -39,6 +45,15 @@ in
       xdg.configFile."moshi/config.toml" = {
         source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/moshi/config.toml";
       };
+
+      # The installer writes this build's store path into each agent's own config,
+      # so rerun it on every activation or the hooks break once that build is
+      # garbage-collected. It only touches Moshi's entries.
+      home.activation.moshiAgentHooks = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        run ${pkgs.coreutils}/bin/timeout 60 ${moshi}/bin/moshi-hook install \
+          --target ${lib.concatStringsSep "," agentTargets} \
+          || warnEcho "moshi-hook install failed; agent hooks may be stale"
+      '';
 
       systemd.user.services.moshi-hook = {
         Unit = {

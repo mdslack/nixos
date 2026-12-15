@@ -673,14 +673,16 @@ to `~/dotfiles/moshi/config.toml`, with self-updates disabled so Nix manages
 the binary version. Only the settings file is linked; pairing and other runtime
 files stay local to the host.
 
-After rebuilding, pair with the token from Moshi's Settings → Hooks, then
-install hooks for the agents present on the host:
+After rebuilding, pair with the token from Moshi's Settings → Hooks:
 
 ```bash
 moshi-hook pair --token '<token from Moshi>'
-moshi-hook install
 moshi-hook doctor
 ```
+
+Every rebuild reinstalls the hooks for Claude Code, Codex, OpenCode and agy, because
+they store the Nix path of the current build. To cover another agent, add it to
+`agentTargets` in `modules/features/terminal/moshi.nix`.
 
 Restart existing agent sessions after installing hooks. Use
 `moshi-hook set --first-run` to choose discovery and usage collection settings.
