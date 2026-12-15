@@ -440,8 +440,8 @@ tack asks the GitHub API for upstream commits and hits the anonymous rate limit
 quickly with this many pins, so pass your GitHub CLI token through:
 `export GH_TOKEN=$(gh auth token)` before `tack look` / `tack update`.
 
-Pins are grouped as `channels` (nixpkgs), `core` and `desktop`, so a group name
-works anywhere a pin name does (`tack look desktop`, `tack update channels`).
+Pins are grouped as `channels` (nixpkgs), `core`, `desktop` and `ai`, so a group
+name works anywhere a pin name does (`tack look desktop`, `tack update ai`).
 
 `tack undo` / `tack redo` walk back through pin changes, and `tack freeze <pin>`
 holds a pin until it is named explicitly in `tack update <pin>` (that command
@@ -517,7 +517,16 @@ Codex. Run `agy` to start its interactive terminal interface and sign in.
 The pinned binary and upstream checksum live in
 `modules/features/ai/antigravity.nix`. Nix patches the Linux executable and supplies
 Bubblewrap and ripgrep. Automatic updates are disabled; update the version, release
-URL, and hash in that module and rebuild NixOS to upgrade.
+URL, and hash in that module and rebuild NixOS to upgrade. The release manifest has
+all three for the current version:
+
+```bash
+curl -s https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json
+nix hash convert --hash-algo sha512 --to sri <sha512 from the manifest>
+```
+
+Claude Code and Codex are pinned with tack instead (the `ai` group), so
+`tack update ai` bumps them.
 
 ## Herdr Desktop and Core
 

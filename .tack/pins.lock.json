@@ -1,5 +1,7 @@
 {
   "$declared": {
+    "claude-code": "https://downloads.claude.ai/claude-code-releases/{version}/linux-x64/claude",
+    "codex": "https://github.com/openai/codex/releases/download/{tag}/codex-package-x86_64-unknown-linux-musl.tar.gz",
     "flake-parts": "github:hercules-ci/flake-parts",
     "home-manager": "github:nix-community/home-manager/release-26.05",
     "import-tree": "github:vic/import-tree",
@@ -16,6 +18,22 @@
     "tack": "github:manic-systems/tack",
     "umbriel": "github:noctalia-dev/umbriel",
     "wooting-bg-service": "https://api.wooting.io/public/bg-service/download-installer?target=linux&version={version}"
+  },
+  "claude-code": {
+    "type": "fixed",
+    "url": "https://downloads.claude.ai/claude-code-releases/2.1.347/linux-x64/claude",
+    "sha256": "sha256-Tk7qmUym62hKwWG4l+GHGqKG2QC1fNegqBPJbNw5T7k=",
+    "unpack": "file",
+    "tag": "2.1.347",
+    "version": "2.1.347"
+  },
+  "codex": {
+    "type": "fixed",
+    "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-package-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "sha256-VyPFHHFTLtSxT4QqE3ixZi7IkxZGE/Y5qmGmvbEySOk=",
+    "unpack": "file",
+    "tag": "rust-v0.177.4",
+    "version": "0.177.4"
   },
   "flake-parts": {
     "type": "github",

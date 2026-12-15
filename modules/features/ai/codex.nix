@@ -1,15 +1,15 @@
-_:
+{ inputs, ... }:
 let
+  # Pinned with tack (`codex` in .tack/pins.toml); `tack update codex` bumps it.
+  inherit ((builtins.fromJSON (builtins.readFile ../../../.tack/pins.lock.json)).codex) version;
+
   mkCodexLatest =
     { lib, pkgsUnstable }:
     pkgsUnstable.stdenv.mkDerivation {
       pname = "codex";
-      version = "0.172.0";
-
-      src = pkgsUnstable.fetchurl {
-        url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
-        hash = "sha256-Y+OwAGXtf2IWbQUi4X9mPLhmox2A0D5jNlSC7TSh2ZE=";
-      };
+      inherit version;
+      # A tack `fixed` pin evaluates to the downloaded tarball.
+      src = inputs.codex;
 
       dontUnpack = true;
 

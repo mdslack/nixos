@@ -1,15 +1,15 @@
-_:
+{ inputs, ... }:
 let
+  # Pinned with tack (`claude-code` in .tack/pins.toml); `tack update claude-code` bumps it.
+  inherit ((builtins.fromJSON (builtins.readFile ../../../.tack/pins.lock.json)).claude-code) version;
+
   mkClaudeLatest =
     pkgs:
-    pkgs.stdenv.mkDerivation (finalAttrs: {
+    pkgs.stdenv.mkDerivation {
       pname = "claude-code";
-      version = "2.1.331";
-
-      src = pkgs.fetchurl {
-        url = "https://downloads.claude.ai/claude-code-releases/${finalAttrs.version}/linux-x64/claude";
-        hash = "sha256-TACDnPRr6ys47DEBBfLVOPf5Mh/kbGNimbdLyrlGJrE=";
-      };
+      inherit version;
+      # A tack `fixed` pin evaluates to the downloaded file.
+      src = inputs.claude-code;
 
       dontUnpack = true;
       # Bun's executable contains an embedded application that stripping can damage.
@@ -41,7 +41,7 @@ let
         platforms = [ "x86_64-linux" ];
         mainProgram = "claude";
       };
-    });
+    };
 in
 {
   flake.modules.nixos.ai-claude =
