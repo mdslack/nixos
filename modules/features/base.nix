@@ -50,5 +50,14 @@
   flake.modules.homeManager.base = {
     home.stateVersion = "25.11";
     home.enableNixpkgsReleaseCheck = false;
+
+    # The git-annex package autostarts its assistant, which fails at login when no
+    # repositories are configured for it. Hide the entry; the CLI is unaffected.
+    xdg.configFile."autostart/git-annex.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Git Annex Assistant
+      Hidden=true
+    '';
   };
 }
