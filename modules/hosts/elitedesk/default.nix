@@ -28,6 +28,11 @@ in
       fileSystems."/boot" = lib.mkDefault {
         device = "/dev/disk/by-label/boot";
         fsType = "vfat";
+        # Root only: the bootloader's random seed lives here.
+        options = [
+          "fmask=0077"
+          "dmask=0077"
+        ];
       };
     }
   ) modes;
