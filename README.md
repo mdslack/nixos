@@ -291,38 +291,9 @@ Modes in this repo:
 - `niri-noctalia`
 - `umbriel-noctalia`
 
-All combinations are built as `.#<host>-<mode>`.
-
-### Umbriel with Noctalia Greeter
-
-`umbriel-noctalia` is a separate desktop profile using Umbriel, the existing
-Noctalia shell, and Noctalia Greeter. Existing Niri and Hyprland profiles remain
-available. For example, select it on meerkat with:
-
-```bash
-sudo nixos-rebuild boot --flake ~/nixos#meerkat-umbriel-noctalia
-```
-
-This prepares the profile for the next boot without replacing the live desktop.
-Reboot when ready, then select **Umbriel** on the login screen. Its scrolling layout uses
-Ghostty for Super+T/Return, Super+V for floating, and Super+Ctrl+V for Voxtype.
-The bindings mirror the Niri dotfiles where Umbriel provides equivalent actions;
-the four unmatched operations are documented beside the keybind table. The BenQ
-RD280U monitor identity uses 150% scale at its preferred native resolution.
-
-Home Manager creates out-of-store links for:
-
-- `~/.config/umbriel/config.toml` → `~/dotfiles/umbriel/config.toml`
-- `~/.config/noctalia-greeter/greeter.toml` → `~/dotfiles/noctalia-greeter/greeter.toml`
-
-Umbriel reloads valid config edits live. The greeter runs before login and cannot
-read a private user home: system activation and greetd startup deploy its dotfiles
-config to `/var/lib/noctalia-greeter/greeter.toml`, readable by the greeter without
-opening the home directory. Rebuild to deploy greeter changes. No autologin or
-passwordless appearance sync is enabled.
-
-Umbriel and its portal are pinned together using the upstream cached revision
-and its own nixpkgs lock; the profile enables the project's signed Cachix cache.
+All combinations are built as `.#<host>-<mode>`. See
+[Feature Notes](#feature-notes) for mode-specific details (for example,
+`umbriel-noctalia`).
 
 ## Configuration Guide
 
@@ -354,12 +325,6 @@ When to prefer `mkOutOfStoreSymlink` to `~/dotfiles/*`:
 - You already maintain mature external dotfiles for that concern.
 - Example: Noctalia uses out-of-store linking in
   `modules/features/session/noctalia.nix`.
-
-Noctalia is pinned to v5.4.1 and runs as the Home Manager `noctalia.service`.
-Its baseline is `~/dotfiles/noctalia/config.toml`; GUI overrides live separately
-in `~/.local/state/noctalia/settings.toml`. Niri bindings use `noctalia msg`.
-See `~/dotfiles/noctalia/README.md` for configuration and migration notes;
-out-of-store dotfiles must be restored separately when rolling back NixOS.
 
 How out-of-store linking behaves in this system:
 
@@ -509,218 +474,21 @@ sudo nix-collect-garbage
 These commands remove old deployable system profiles. Run them only after you
 are confident you no longer need to roll back to those older generations.
 
-## Antigravity CLI
+## Feature Notes
 
-The shared AI bundle installs Google Antigravity CLI alongside Claude Code and
-Codex. Run `agy` to start its interactive terminal interface and sign in.
+Software-specific setup, pinning and usage notes live beside the modules:
 
-The pinned binary and upstream checksum live in
-`modules/features/ai/antigravity.nix`. Nix patches the Linux executable and supplies
-Bubblewrap and ripgrep. Automatic updates are disabled; update the version, release
-URL, and hash in that module and rebuild NixOS to upgrade. The release manifest has
-all three for the current version:
-
-```bash
-curl -s https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json
-nix hash convert --hash-algo sha512 --to sri <sha512 from the manifest>
-```
-
-Claude Code and Codex are pinned with tack instead (the `ai` group), so
-`tack update ai` bumps them.
-
-## Herdr Desktop and Core
-
-The terminal stack installs Herdr Desktop (`herdr-app`) and its runtime
-(`herdr-core`, also available as `hc`). The legacy Herdr TUI is no longer installed.
-Launch **Herdr Desktop** from the application menu after rebuilding, or run:
-
-```bash
-herdr-app
-hc server status
-```
-
-The pinned release packages live in `packages/herdr-app.nix` and
-`packages/herdr-core.nix`. Build or launch them separately:
-
-```bash
-nix build .#herdr-app .#herdr-core
-nix run .#herdr-app
-```
-
-Desktop's wrapper supplies Core and its native libraries on NixOS. Nix owns
-both binaries: update their versions and hashes and rebuild to upgrade. The
-desktop icon is installed separately from the executable so the app does not
-enable its standalone self-updater; Core recognizes its Nix installation.
-
-Desktop preferences live in `~/.config/herdr-app`; Core's optional configuration
-is `~/.config/herdr-core/config.toml`. Home Manager links Desktop's `settings.json`,
-`keys.json`, and `themes/catppuccin-mocha.json` out of the store to
-`~/dotfiles/herdr-app/`. Settings select Catppuccin Mocha from the
-[community Desktop theme](https://github.com/suree33/herdr-app). Generated assets
-and session state stay in `~/.config/herdr-app`.
-
-The Home Manager user service `herdr-notifications` forwards new Desktop agent
-completion, attention, and error events to the desktop notification service
-(Noctalia in the Noctalia session). Initial snapshots and repeated status
-reports do not replay old alerts. Herdr's own sounds are disabled in the linked
-settings; Noctalia controls how desktop notifications appear.
-
-Desktop is pinned to 0.1.16 and Core to 0.1.21. Desktop includes the fix for
-reclaiming a terminal's size when selecting it after another device resized it.
-Rebuild both machines and reopen Desktop to use the updated client.
-
-Core 0.1.19 and newer preserve the original environment across updates and
-restarts, fixing accidental `NO_COLOR` inheritance from an agent's command
-environment ([upstream issue](https://github.com/herdrdev/herdr-core/issues/20)).
-The first upgrade from an older Core can still inherit the updater's environment.
-`~/dotfiles/zsh/.zshrc` also clears `NO_COLOR` in interactive Core shells. In an
-already open shell, run `unset NO_COLOR` before reopening affected programs.
-
-The former TUI configuration, sidebar icon font, and agent hooks have been removed.
-
-## Monitoring
-
-Hosts that import `monitoring` (currently `framework13`) run Grafana on
-`127.0.0.1:3000`, backed by Prometheus and VictoriaMetrics. Grafana is not
-started at boot; run `sudo systemctl start grafana` when you want it. Prometheus
-and VictoriaMetrics still start at boot, so metrics keep being collected.
-
-Grafana's `secret_key` is never stored in this repo or the Nix store. The config
-points at a systemd credential, and systemd refuses to start `grafana.service`
-until the encrypted credential exists. Until then, `nixos-rebuild switch` on that
-host reports `grafana.service` as failed; everything else activates normally.
-
-Provide it once per machine, from a shell logged in to Doppler:
-
-```bash
-# first time only: create the key in Doppler
-doppler secrets set GRAFANA_SECRET_KEY "$(openssl rand -hex 32)"
-
-sudo mkdir -p -m 0700 /etc/credstore.encrypted
-printf %s "$(doppler secrets get GRAFANA_SECRET_KEY --plain)" \
-  | sudo systemd-creds encrypt - /etc/credstore.encrypted/grafana-secret-key
-sudo systemctl restart grafana
-```
-
-To check that the credential decrypts (and that its embedded name matches):
-
-```bash
-sudo systemd-creds decrypt /etc/credstore.encrypted/grafana-secret-key - >/dev/null && echo ok
-```
-
-Worth knowing:
-
-- **Bound to this machine.** `systemd-creds` encrypts with the host key in
-  `/var/lib/systemd/credential.secret` (and the TPM, when there is one), so a
-  copied file is useless elsewhere. After a reinstall or TPM reset, run the
-  commands above again.
-- **Keep the names identical.** The credential name (`grafana-secret-key` in
-  `modules/features/monitoring/grafana.nix`) is embedded in the encrypted file,
-  and systemd refuses to decrypt it under a different name. `systemd-creds
-  encrypt` takes the name from the output file name, which is why the two match.
-- **Rebuilds before setup.** Until the credential exists, `nixos-rebuild switch`
-  on that host exits non-zero, reporting `grafana.service` as failed. The rest of
-  the system activates and boots normally.
-- **Rotating the key.** Replacing it makes anything Grafana already encrypted in
-  its database (datasource passwords, API tokens) unreadable. The provisioned
-  datasources here hold no credentials, so this only matters if you add some.
-
-## Voice dictation
-
-Voxtype is installed from the pinned `nixpkgs-unstable` input and runs as the
-Home Manager user service `voxtype`. Its configuration is linked out of the
-store to `~/dotfiles/voxtype/config.toml`.
-The package enables Vulkan GPU acceleration; the dictation config enables
-short-recording context optimization for lower latency. This optimization can
-affect recognition accuracy; set `whisper.context_window_optimization = false`
-to retain full-context decoding while keeping GPU acceleration.
-
-In Niri, **Super+Ctrl+V** starts recording; press it again to stop, transcribe
-offline with the English `base.en` model, and insert the result at the cursor.
-Voxtype types into the focused application, with clipboard fallback if
-typing fails. A 300 ms delay allows shortcut modifiers to release first.
-Niri is pinned to upstream revision `9955d92`, which includes the virtual-input
-rewrite and subsequent fcitx5/wtype fixes. After rebuilding, log out and back
-in before using automatic typing; a system switch does not replace the
-running compositor. `niri msg version` compares the live compositor and CLI.
-Recording is capped at 60 seconds. Noctalia shows recording and processing
-notifications, including when the transcription completes.
-The existing Super+V floating-window bindings are unchanged.
-
-Models live in `~/.local/share/voxtype/models`. On a fresh installation, download
-the configured model with `voxtype setup --download --model base.en` before
-starting the service. To cancel a recording, run `voxtype record cancel`.
-
-## Terminal Browser
-
-Browser-enabled modes install `terminal-browser` from the pinned Linux release in
-`packages/terminal-browser.nix`. Launch it in a terminal with Kitty graphics
-support, such as Kitty or Ghostty:
-
-```bash
-terminal-browser open https://example.com
-```
-
-Build it separately with `nix build .#terminal-browser`. Update the version, URL,
-and SHA-256 hash in the package and rebuild NixOS to upgrade it.
-
-## Moshi Hook
-
-The terminal stack includes the Moshi SSH/Mosh client's companion hook, pinned
-in `packages/moshi-hook.nix`. Home Manager runs `moshi-hook.service` as a user
-service. Settings use an out-of-store link from `~/.config/moshi/config.toml`
-to `~/dotfiles/moshi/config.toml`, with self-updates disabled so Nix manages
-the binary version. Only the settings file is linked; pairing and other runtime
-files stay local to the host.
-
-After rebuilding, pair with the token from Moshi's Settings → Hooks:
-
-```bash
-moshi-hook pair --token '<token from Moshi>'
-moshi-hook doctor
-```
-
-Every rebuild reinstalls the hooks for Claude Code, Codex, OpenCode and agy, because
-they store the Nix path of the current build. To cover another agent, add it to
-`agentTargets` in `modules/features/terminal/moshi.nix`.
-
-Restart existing agent sessions after installing hooks. Use
-`moshi-hook set --first-run` to choose discovery and usage collection settings.
-Build the package separately with `nix build .#moshi-hook`.
-
-## Dev Environment
-
-Available dev shells on `x86_64-linux`:
-
-- `default`, `go`, `rust`, `python`, `web`, `docs`, `nix`, `proto`, `full`
-
-Example:
-
-```bash
-nix develop .#full
-```
-
-Hosts can install these tools permanently through `permanentDevShells` in
-`modules/hosts/toggles.nix`. Enabled profiles include a C compiler, development
-outputs, and pkg-config search paths. The `rust`, `python`, and `full` profiles
-also configure the native runtime libraries used by the development shells.
-The `rust` and `full` profiles include Wayland headers and libraries, the
-`wayland-scanner` tool, and protocol XML files, with pkg-config paths available
-in both development shells and the permanent host environment.
-The Rust toolchain includes the `wasm32-unknown-unknown` target for browser
-WebAssembly, plus `wasm-pack` and `wasm-bindgen-cli`. These are also installed
-globally on hosts with the permanent `rust` or `full` profile enabled. Projects
-still declare `wasm-bindgen` as a Cargo dependency; `wasm-pack` obtains the
-matching bindings generator when its version differs from the global CLI.
-
-After rebuilding, start a new shell (or run `exec zsh`) before running project
-commands such as `just test-rust` without a development shell. Shell startup
-restores the pkg-config and native library paths even inside an older Herdr or
-tmux session. Custom paths are preserved, and explicit Nix development shells
-keep their own environment.
-
-CI workflow lives in `.github/workflows/eval.yml` and runs lint/eval/critical
-builds.
+- [AI tools](modules/features/ai/README.md): Antigravity CLI upgrades, AI pins.
+- [Browsers](modules/features/browser/README.md): terminal-browser.
+- [Input](modules/features/input/README.md): Voxtype voice dictation.
+- [Monitoring](modules/features/monitoring/README.md): Grafana, including the
+  one-time secret key setup (until it is done, `nixos-rebuild switch` on
+  monitoring hosts reports `grafana.service` as failed).
+- [Session](modules/features/session/README.md): Noctalia shell and greeter.
+- [Terminal](modules/features/terminal/README.md): Herdr Desktop/Core, Moshi hook.
+- [Window managers](modules/features/wm/README.md): Niri, Umbriel.
+- [Dev shells](modules/devshells/README.md): `nix develop` profiles and
+  `permanentDevShells`.
 
 ## Repository Map
 
@@ -736,8 +504,7 @@ builds.
 │   ├── hosts/          # host leaves + host hardware data
 │   ├── secrets/        # secret provider modules
 │   └── devshells/      # flake dev shells
-├── .github/workflows/
-└── docs/
+└── packages/           # pinned upstream releases
 ```
 
 ## Feature Upgrade Path (Open Items)
