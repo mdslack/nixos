@@ -33,6 +33,7 @@ _: {
         tmux
         terraform
         opentofu
+        age
         luaPackages.luacheck
         markdownlint-cli
         prettier
