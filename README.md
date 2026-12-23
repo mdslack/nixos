@@ -405,8 +405,10 @@ tack asks the GitHub API for upstream commits and hits the anonymous rate limit
 quickly with this many pins, so pass your GitHub CLI token through:
 `export GH_TOKEN=$(gh auth token)` before `tack look` / `tack update`.
 
-Pins are grouped as `channels` (nixpkgs), `core`, `desktop` and `ai`, so a group
-name works anywhere a pin name does (`tack look desktop`, `tack update ai`).
+Pins are grouped as `channels` (nixpkgs), `core`, `desktop`, `terminal` and
+`ai`, so a group name works anywhere a pin name does (`tack look desktop`,
+`tack update ai`). The `ai` group covers Claude Code, Codex and the Antigravity
+CLI (`agy`), so `tack update ai` bumps all three.
 
 `tack undo` / `tack redo` walk back through pin changes, and `tack freeze <pin>`
 holds a pin until it is named explicitly in `tack update <pin>` (that command
@@ -478,14 +480,16 @@ are confident you no longer need to roll back to those older generations.
 
 Software-specific setup, pinning and usage notes live beside the modules:
 
-- [AI tools](modules/features/ai/README.md): Antigravity CLI upgrades, AI pins.
+- [AI tools](modules/features/ai/README.md): Claude Code, Codex and Antigravity
+  CLI pins, including how the `agy` pin finds its build id.
 - [Browsers](modules/features/browser/README.md): terminal-browser.
 - [Input](modules/features/input/README.md): Voxtype voice dictation.
 - [Monitoring](modules/features/monitoring/README.md): Grafana, including the
   one-time secret key setup (until it is done, `nixos-rebuild switch` on
   monitoring hosts reports `grafana.service` as failed).
 - [Session](modules/features/session/README.md): Noctalia shell and greeter.
-- [Terminal](modules/features/terminal/README.md): Herdr Desktop/Core, Moshi hook.
+- [Terminal](modules/features/terminal/README.md): Herdr Desktop/Core, Rex,
+  Moshi hook.
 - [Window managers](modules/features/wm/README.md): Niri, Umbriel.
 - [Dev shells](modules/devshells/README.md): `nix develop` profiles and
   `permanentDevShells`.

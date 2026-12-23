@@ -42,6 +42,33 @@ If a Core shell has inherited `NO_COLOR` from an agent's environment
 `~/dotfiles/zsh/.zshrc` clears it in interactive Core shells; in an already open
 shell, run `unset NO_COLOR` before reopening affected programs.
 
+## Rex
+
+`rex.nix` installs both halves of Rex:
+
+- **Rex server and CLI** (Home Manager): `services.rex` runs the server as the
+  systemd user service `rex`, and installs the `rex` CLI and the `xterm-rex`
+  terminfo entry. The server stops at logout unless lingering is on
+  (`loginctl enable-linger`).
+- **Rex Rune** (NixOS): the unofficial native Linux client (MIT). Launch
+  **Rex Rune** from the application menu or run `rex-rune`. It only connects to
+  a server and never starts one.
+
+```bash
+systemctl --user status rex
+rex ls
+```
+
+Rex's ssh guard keeps `TERM=xterm-rex` from reaching hosts that lack the
+terminfo entry. It is included from the system `ssh_config`, as upstream's
+NixOS module does, so Home Manager's copy is off (`programs.rex.sshGuard =
+false`) and `~/.ssh/config` stays unmanaged.
+
+Both are tack pins in the `terminal` group, so `tack update terminal` bumps
+them. `rex` is Superlogical's prebuilt flake from its stable channel (the lock
+records the per-release tarball it redirects to); `rex-rune` follows upstream's
+`v*` tags and builds from source, since upstream publishes no binary cache.
+
 ## Moshi Hook
 
 The companion hook for the Moshi SSH/Mosh client is pinned in
