@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "agy": "https://storage.googleapis.com/antigravity-public/antigravity-cli/{version}/linux-x64/cli_linux_x64.tar.gz",
     "claude-code": "https://downloads.claude.ai/claude-code-releases/{version}/linux-x64/claude",
     "codex": "https://github.com/openai/codex/releases/download/{tag}/codex-package-x86_64-unknown-linux-musl.tar.gz",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -21,21 +22,29 @@
     "umbriel": "github:noctalia-dev/umbriel",
     "wooting-bg-service": "https://api.wooting.io/public/bg-service/download-installer?target=linux&version={version}"
   },
+  "agy": {
+    "type": "fixed",
+    "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-x64/cli_linux_x64.tar.gz",
+    "sha256": "sha256-GJbeahQw0dPSRB2sunZ1D6HFJRhqy3vbpP0aF9cnQX0=",
+    "unpack": "file",
+    "tag": "1.6.3-6436761342181376",
+    "version": "1.6.3-6436761342181376"
+  },
   "claude-code": {
     "type": "fixed",
-    "url": "https://downloads.claude.ai/claude-code-releases/2.1.347/linux-x64/claude",
-    "sha256": "sha256-Tk7qmUym62hKwWG4l+GHGqKG2QC1fNegqBPJbNw5T7k=",
+    "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude",
+    "sha256": "sha256-E6CnOx/6xd0CfWrpFxX+LSP1xk1qSN33C3AS+ezl3GI=",
     "unpack": "file",
-    "tag": "2.1.347",
-    "version": "2.1.347"
+    "tag": "2.1.357",
+    "version": "2.1.357"
   },
   "codex": {
     "type": "fixed",
-    "url": "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-package-x86_64-unknown-linux-musl.tar.gz",
-    "sha256": "sha256-VyPFHHFTLtSxT4QqE3ixZi7IkxZGE/Y5qmGmvbEySOk=",
+    "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "sha256-LLi8w5KrfVoY52e71zUPvYjUma2iXWunuq8z3BC3DLI=",
     "unpack": "file",
-    "tag": "rust-v0.177.4",
-    "version": "0.177.4"
+    "tag": "rust-v0.180.0",
+    "version": "0.180.0"
   },
   "flake-parts": {
     "type": "github",

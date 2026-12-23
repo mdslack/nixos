@@ -1,15 +1,18 @@
-_:
+{ inputs, ... }:
 let
+  # Pinned with tack (`agy` in .tack/pins.toml); `tack update agy` bumps it.
+  # The locked version is "<version>-<buildid>"; keep only the version.
+  version = builtins.head (
+    builtins.split "-" (builtins.fromJSON (builtins.readFile ../../../.tack/pins.lock.json)).agy.version
+  );
+
   mkAntigravity =
     pkgs:
     pkgs.stdenv.mkDerivation {
       pname = "antigravity-cli";
-      version = "1.5.31";
-
-      src = pkgs.fetchurl {
-        url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz";
-        hash = "sha512-uaxVGNEXqDoueFqdjoL5I6O5D8K6v0EvzpDTdNgmJ6G0DjtUiWQg5wsssuy92SuoPxSxQAylQ9N32hreNDe7mw==";
-      };
+      inherit version;
+      # A tack `fixed` pin evaluates to the downloaded tarball.
+      src = inputs.agy;
 
       dontUnpack = true;
       dontStrip = true;

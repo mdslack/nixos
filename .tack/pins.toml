@@ -98,8 +98,7 @@ url = "github:shuv1337/rex-rune"
 tag = "v{version}"
 
 # --- AI coding agents -------------------------------------------------------
-# Release binaries (modules/features/ai). `tack update ai` bumps both.
-# agy isn't here: its download path carries a build id tack can't derive.
+# Release binaries (modules/features/ai). `tack update ai` bumps all three.
 
 # Version from the release channel's plain-text pointer (latest, not stable).
 [inputs.ai.claude-code]
@@ -115,3 +114,13 @@ url    = "https://github.com/openai/codex/releases/download/{tag}/codex-package-
 type   = "fixed"
 unpack = "file"
 tag    = "rust-v{version}"
+
+# Antigravity CLI. The download path is {version}-{buildid}, so the tag is the
+# whole segment, read from the manifest agy's own auto-updater polls
+# (undocumented, found in the binary). antigravity.nix strips the build id.
+[inputs.ai.agy]
+url       = "https://storage.googleapis.com/antigravity-public/antigravity-cli/{version}/linux-x64/cli_linux_x64.tar.gz"
+type      = "fixed"
+unpack    = "file"
+tag       = "{version}"
+tags_from = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
