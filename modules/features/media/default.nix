@@ -18,16 +18,18 @@
   };
 
   flake.modules.nixos.media-graphics =
-    { pkgs, ... }:
+    { pkgs, pkgsUnstable, ... }:
     {
-      environment.systemPackages = with pkgs; [
-        imagemagick
-        librsvg
-        gimp
-        loupe
-        inkscape
-        krita
-        zathura
-      ];
+      environment.systemPackages =
+        (with pkgs; [
+          imagemagick
+          librsvg
+          gimp
+          loupe
+          inkscape
+          krita
+          zathura
+        ])
+        ++ [ pkgsUnstable.blender ];
     };
 }
