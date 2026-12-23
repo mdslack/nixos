@@ -13,6 +13,8 @@
     "noctalia": "github:noctalia-dev/noctalia",
     "noctalia-greeter": "github:noctalia-dev/noctalia-greeter",
     "nvf": "github:NotAShelf/nvf",
+    "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
+    "rex-rune": "github:shuv1337/rex-rune",
     "rust-overlay": "github:oxalica/rust-overlay",
     "stylix": "github:danth/stylix/release-26.05",
     "tack": "github:manic-systems/tack",
@@ -135,6 +137,23 @@
     "narHash": "sha256-3Dmidua2s9TIK3s3KPqgClEgpk2yxJX/3nDbtM+xq3o=",
     "lastModified": 1797273963,
     "public": true
+  },
+  "rex": {
+    "type": "tarball",
+    "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz",
+    "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+    "lastModified": 1796316660
+  },
+  "rex-rune": {
+    "type": "github",
+    "owner": "shuv1337",
+    "repo": "rex-rune",
+    "rev": "36bfc9a192ba74d8b9c8f80662ec99cdae779f73",
+    "narHash": "sha256-p0+UEwZvxQmSjuPpr/44HmtYA0ubIVuub1GBu7xvxhg=",
+    "lastModified": 1797810844,
+    "public": true,
+    "tag": "v0.23.1",
+    "version": "0.23.1"
   },
   "rust-overlay": {
     "type": "github",

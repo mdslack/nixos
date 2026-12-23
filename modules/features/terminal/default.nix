@@ -7,6 +7,7 @@
       config.flake.modules.nixos.terminal-ghostty
       config.flake.modules.nixos.terminal-herdr-desktop
       config.flake.modules.nixos.terminal-kitty
+      config.flake.modules.nixos.terminal-rex
     ];
   };
 
@@ -17,6 +18,7 @@
       config.flake.modules.homeManager.terminal-herdr-desktop
       config.flake.modules.homeManager.terminal-kitty
       config.flake.modules.homeManager.terminal-moshi
+      config.flake.modules.homeManager.terminal-rex
     ];
   };
 }

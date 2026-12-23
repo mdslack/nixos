@@ -81,6 +81,22 @@ unpack    = "file"
 tag       = "{version}"
 tags_from = "https://api.wooting.io/public/bg-service/update-check?target=linux&current_version=0.0.0&arch=x86_64&channel=stable"
 
+# --- terminal ---------------------------------------------------------------
+
+# Rex server and CLI (modules/features/terminal/rex.nix). Superlogical's
+# prebuilt flake; the channel URL redirects to an immutable per-release
+# tarball, which is what the lock records.
+[inputs.terminal.rex]
+url     = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# Rex Rune, the unofficial native Linux Rex client (MIT). Built from source:
+# upstream publishes no binary cache. No follows: it pins its own Zig overlay
+# against its own nixpkgs.
+[inputs.terminal.rex-rune]
+url = "github:shuv1337/rex-rune"
+tag = "v{version}"
+
 # --- AI coding agents -------------------------------------------------------
 # Release binaries (modules/features/ai). `tack update ai` bumps both.
 # agy isn't here: its download path carries a build id tack can't derive.
