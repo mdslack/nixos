@@ -98,7 +98,7 @@ url = "github:shuv1337/rex-rune"
 tag = "v{version}"
 
 # --- AI coding agents -------------------------------------------------------
-# Release binaries (modules/features/ai). `tack update ai` bumps all three.
+# Release binaries (modules/features/ai). `tack update ai` bumps them all.
 
 # Version from the release channel's plain-text pointer (latest, not stable).
 [inputs.ai.claude-code]
@@ -124,3 +124,25 @@ type      = "fixed"
 unpack    = "file"
 tag       = "{version}"
 tags_from = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json"
+
+# Sculta: headless 3D modeling engine, CLI (`sculta`) and MCP server
+# (`sculta-mcp`). Static musl release tarball, so nothing to patch; upstream's
+# flake builds from source with no binary cache.
+[inputs.ai.sculta]
+url    = "https://github.com/wrong-nebula/sculta/releases/download/{tag}/sculta-linux-x86_64-musl.tar.gz"
+type   = "fixed"
+unpack = "file"
+tag    = "v{version}"
+
+# Hermes Agent (Nous Research): the `hermes` CLI and Hermes Desktop, through
+# upstream's Home Manager module (modules/features/ai/hermes.nix). Built from
+# source; upstream publishes no binary cache. home-manager is only used by
+# upstream's checks. No nixpkgs follows: upstream patches the patchelf of its
+# own locked nixpkgs (0.19.2), and the patch doesn't apply to other versions.
+# Tag template is "v1.{version}", not "v{version}": upstream's old date tags
+# (v2026.9.24, ...) sort above the current semver releases, and tack can't
+# exclude them. Bump to "v2.{version}" when Hermes 2 ships.
+[inputs.ai.hermes-agent]
+url     = "github:NousResearch/hermes-agent"
+tag     = "v1.{version}"
+follows = { flake-parts = "flake-parts", home-manager = "home-manager" }

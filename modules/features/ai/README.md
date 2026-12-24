@@ -1,8 +1,9 @@
 # AI Tools
 
-The AI feature installs Claude Code, Codex and Google Antigravity CLI.
+The AI feature installs Claude Code, Codex, Google Antigravity CLI, Sculta and
+Hermes Desktop.
 
-All three are pinned with tack (the `ai` group), so `tack update ai` bumps
+All of them are pinned with tack (the `ai` group), so `tack update ai` bumps
 them; rebuild to install.
 
 ## Antigravity CLI
@@ -23,3 +24,46 @@ The locked version is the whole `<version>-<buildid>` segment;
 `antigravity.nix` strips the build id for the package version. The manifest is
 undocumented, so if `tack look ai` starts failing on `agy`, check that URL
 first.
+
+## Sculta
+
+[Sculta](https://github.com/wrong-nebula/sculta) is a headless 3D modeling
+engine for agents. `sculta.nix` installs the static musl release, which ships
+the `sculta` CLI and the `sculta-mcp` MCP server; upstream's flake builds from
+source and has no binary cache, so the pin uses the release tarball instead.
+
+```bash
+sculta doctor
+sculta spec          # the modeling language reference
+```
+
+`sculta-mcp` is a stdio MCP server; register it with an agent's MCP
+configuration. Set `SCULTA_MCP_ROOT` to restrict the files it can reach
+(unset, it is unrestricted).
+
+## Hermes Desktop
+
+`hermes.nix` imports the Home Manager module from upstream's flake and enables
+only `programs.hermes-agent.desktop` (Hermes Desktop, an Electron app, with an
+application menu launcher named **Hermes**). The `hermes` CLI is not on PATH,
+and the gateway and backend services (`services.hermes-agent`) are off.
+
+The app is meant to run Hermes on a remote host over SSH. In its settings, add
+a connection of type **SSH** (`user@host` or a `~/.ssh/config` alias) and make
+it the primary; the app then launches Hermes there and tunnels to it. SSH must work non-interactively (ssh-agent or an
+`IdentityFile`), and the first host key seen is pinned. Set the Hermes path
+field if the remote binary isn't auto-detected (for example a Nix store path).
+
+`hermes.nix` builds the app as upstream's remote-only **light** variant by
+overriding the `payload` of its install stamp (upstream's Nix build always
+stamps `bootstrap`). A bootstrap build keeps a local backend running for the
+**This device** entry even with an SSH primary, and restarts it if stopped.
+In the light build every local start fails with "Hermes Light is remote-only".
+The entry itself can't be removed; the app requires exactly one local entry
+and lets you rename it. The override isn't an upstream option, so check it
+still applies after a Hermes update.
+
+The pin is built from source (upstream has no binary cache), so the first
+build after `tack update` takes a while. Its tag template is `v1.{version}`
+because upstream's older date tags (`v2026.9.24`) sort above the semver
+releases; change it to `v2.{version}` when Hermes 2 ships.

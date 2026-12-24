@@ -407,8 +407,8 @@ quickly with this many pins, so pass your GitHub CLI token through:
 
 Pins are grouped as `channels` (nixpkgs), `core`, `desktop`, `terminal` and
 `ai`, so a group name works anywhere a pin name does (`tack look desktop`,
-`tack update ai`). The `ai` group covers Claude Code, Codex and the Antigravity
-CLI (`agy`), so `tack update ai` bumps all three.
+`tack update ai`). The `ai` group covers Claude Code, Codex, the Antigravity
+CLI (`agy`), Sculta and Hermes Desktop, so `tack update ai` bumps them all.
 
 `tack undo` / `tack redo` walk back through pin changes, and `tack freeze <pin>`
 holds a pin until it is named explicitly in `tack update <pin>` (that command
@@ -480,8 +480,9 @@ are confident you no longer need to roll back to those older generations.
 
 Software-specific setup, pinning and usage notes live beside the modules:
 
-- [AI tools](modules/features/ai/README.md): Claude Code, Codex and Antigravity
-  CLI pins, including how the `agy` pin finds its build id.
+- [AI tools](modules/features/ai/README.md): Claude Code, Codex, Antigravity
+  CLI, Sculta and Hermes Desktop pins, including how the `agy` pin finds its
+  build id.
 - [Browsers](modules/features/browser/README.md): terminal-browser.
 - [Input](modules/features/input/README.md): Voxtype voice dictation.
 - [Monitoring](modules/features/monitoring/README.md): Grafana, including the
