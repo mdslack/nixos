@@ -5,7 +5,12 @@
   # The `hermes` CLI is left off PATH, and the gateway and backend services
   # (services.hermes-agent) stay off.
   flake.modules.homeManager.ai-hermes =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       agent = config.programs.hermes-agent.package;
       # Upstream's Nix build always stamps the app as `bootstrap`, which keeps
@@ -16,6 +21,39 @@
       lightStamp = pkgs.runCommand "hermes-install-stamp-light.json" { } ''
         ${pkgs.jq}/bin/jq '.payload = "light"' ${agent.installStampFile} > $out
       '';
+
+      # Light's first-run screen offers only a gateway URL, not SSH, so a fresh
+      # install is seeded with the SSH connection as primary; startup then
+      # connects to it and skips first run. `host` is the ~/.ssh/config alias.
+      # The app rewrites this file (revision, sign-ins, edits made in
+      # Settings), so it is only written when missing, never linked.
+      # `importedFrom` marks the app's userData directory as already merged,
+      # so its empty defaults can't override primary or launchMode.
+      hermesHome = "${config.home.homeDirectory}/.hermes";
+      seededConnections = pkgs.writeText "hermes-gateway-connections.json" (
+        builtins.toJSON {
+          version = 2;
+          primary = "hermes";
+          launchMode = "primary";
+          lastUsed = "hermes";
+          connections = [
+            {
+              id = "local";
+              kind = "local";
+              label = "This device";
+            }
+            {
+              id = "hermes";
+              kind = "ssh";
+              label = "Hermes";
+              host = "hermes";
+              user = "hermes";
+            }
+          ];
+          revision = 1;
+          importedFrom."${config.xdg.configHome}/Hermes".at = 0;
+        }
+      );
     in
     {
       imports = [ inputs.hermes-agent.homeManagerModules.default ];
@@ -24,5 +62,13 @@
         enable = true;
         package = agent.hermesDesktop.override { installStampFile = lightStamp; };
       };
+
+      home.activation.seedHermesDesktopConnections = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        target=${lib.escapeShellArg "${hermesHome}/gateway-connections.json"}
+        if [ ! -e "$target" ]; then
+          run mkdir -p ${lib.escapeShellArg hermesHome}
+          run install -m 0600 ${seededConnections} "$target"
+        fi
+      '';
     };
 }

@@ -63,6 +63,15 @@ Light is remote-only"). The override isn't an upstream option, so after a
 Hermes update check that **This device** hasn't come back and that
 `pgrep -af 'gateway run'` prints nothing while the app is open.
 
+Light's first-run screen offers only a gateway URL, not SSH, so Home Manager
+seeds `~/.hermes/gateway-connections.json` with the SSH connection (host alias
+`hermes`, user `hermes`) as primary when the file doesn't exist; a fresh
+install then connects straight to it and skips first run. The app owns the
+file after that (it is copied, not linked), so changes made in Settings
+stick, and editing the seed in `hermes.nix` only affects machines without the
+file. Each machine needs the `hermes` Host alias and its key in
+`~/.ssh/config`, which this repo doesn't manage.
+
 The pin is built from source (upstream has no binary cache), so the first
 build after `tack update` takes a while. Its tag template is `v1.{version}`
 because upstream's older date tags (`v2026.9.24`) sort above the semver
