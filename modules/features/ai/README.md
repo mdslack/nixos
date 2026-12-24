@@ -65,12 +65,15 @@ Hermes update check that **This device** hasn't come back and that
 
 Light's first-run screen offers only a gateway URL, not SSH, so Home Manager
 seeds `~/.hermes/gateway-connections.json` with the SSH connection (host alias
-`hermes`, user `hermes`) as primary when the file doesn't exist; a fresh
-install then connects straight to it and skips first run. The app owns the
-file after that (it is copied, not linked), so changes made in Settings
-stick, and editing the seed in `hermes.nix` only affects machines without the
-file. Each machine needs the `hermes` Host alias and its key in
-`~/.ssh/config`, which this repo doesn't manage.
+`hermes`, user `hermes`) as primary when the file is missing or is still the
+app's untouched default (only **This device**, which it writes if it was
+launched before the rebuild). The app then connects straight to the host and
+skips first run. Once the file holds anything else, the app owns it (it is
+copied, not linked, because the app saves by temp file and rename), so
+changes made in Settings stick and later edits to the seed in `hermes.nix`
+don't reach it. Each machine must be able to run `ssh -l hermes hermes`
+without a prompt from the desktop session (the `hermes` alias resolves and
+the session's SSH agent holds the key).
 
 The pin is built from source (upstream has no binary cache), so the first
 build after `tack update` takes a while. Its tag template is `v1.{version}`

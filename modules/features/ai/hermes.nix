@@ -22,13 +22,16 @@
         ${pkgs.jq}/bin/jq '.payload = "light"' ${agent.installStampFile} > $out
       '';
 
-      # Light's first-run screen offers only a gateway URL, not SSH, so a fresh
-      # install is seeded with the SSH connection as primary; startup then
+      # Light's first-run screen offers only a gateway URL, not SSH, so the
+      # app is seeded with the SSH connection as primary; startup then
       # connects to it and skips first run. `host` is the ~/.ssh/config alias.
       # The app rewrites this file (revision, sign-ins, edits made in
-      # Settings), so it is only written when missing, never linked.
-      # `importedFrom` marks the app's userData directory as already merged,
-      # so its empty defaults can't override primary or launchMode.
+      # Settings, by temp file + rename), so it is copied, never linked, and
+      # only when missing or still the app's untouched default (just the local
+      # entry), which it writes if launched before the first activation.
+      # `importedFrom` marks the app's userData directories (HermesLight for
+      # the light build) as already merged, so their empty defaults can't
+      # override primary or launchMode.
       hermesHome = "${config.home.homeDirectory}/.hermes";
       seededConnections = pkgs.writeText "hermes-gateway-connections.json" (
         builtins.toJSON {
@@ -51,7 +54,10 @@
             }
           ];
           revision = 1;
-          importedFrom."${config.xdg.configHome}/Hermes".at = 0;
+          importedFrom = {
+            "${config.xdg.configHome}/HermesLight".at = 0;
+            "${config.xdg.configHome}/Hermes".at = 0;
+          };
         }
       );
     in
@@ -65,7 +71,9 @@
 
       home.activation.seedHermesDesktopConnections = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         target=${lib.escapeShellArg "${hermesHome}/gateway-connections.json"}
-        if [ ! -e "$target" ]; then
+        if [ ! -e "$target" ] || ${pkgs.jq}/bin/jq -e \
+          '.primary == "local" and ([.connections[]?.id] == ["local"])' \
+          "$target" >/dev/null 2>&1; then
           run mkdir -p ${lib.escapeShellArg hermesHome}
           run install -m 0600 ${seededConnections} "$target"
         fi
