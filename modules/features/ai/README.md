@@ -58,10 +58,10 @@ field if the remote binary isn't auto-detected (for example a Nix store path).
 overriding the `payload` of its install stamp (upstream's Nix build always
 stamps `bootstrap`). A bootstrap build keeps a local backend running for the
 **This device** entry even with an SSH primary, and restarts it if stopped.
-In the light build every local start fails with "Hermes Light is remote-only".
-The entry itself can't be removed; the app requires exactly one local entry
-and lets you rename it. The override isn't an upstream option, so check it
-still applies after a Hermes update.
+The light build hides that entry and refuses every local start ("Hermes
+Light is remote-only"). The override isn't an upstream option, so after a
+Hermes update check that **This device** hasn't come back and that
+`pgrep -af 'gateway run'` prints nothing while the app is open.
 
 The pin is built from source (upstream has no binary cache), so the first
 build after `tack update` takes a while. Its tag template is `v1.{version}`
