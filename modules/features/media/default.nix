@@ -29,6 +29,7 @@
           inkscape
           krita
           zathura
+          freecad
         ])
         ++ [ pkgsUnstable.blender ];
     };
